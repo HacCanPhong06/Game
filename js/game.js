@@ -3,13 +3,30 @@ const ctx = canvas.getContext('2d');
 const miniCanvas = document.getElementById('minimap');
 const miniCtx = miniCanvas.getContext('2d');
 
+const cam = { x: 0, y: 0 };
+
+function updateCamera() {
+    const viewW = canvas.width || window.innerWidth;
+    const viewH = canvas.height || window.innerHeight;
+    const maxCamX = Math.max(0, WORLD_W - viewW);
+    const maxCamY = Math.max(0, WORLD_H - viewH);
+    cam.x = Math.max(0, Math.min(maxCamX, player.x - viewW / 2));
+    cam.y = Math.max(0, Math.min(maxCamY, player.y - viewH / 2));
+}
+
 function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    const rect = document.getElementById('game-container').getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width || window.innerWidth));
+    const h = Math.max(1, Math.round(rect.height || window.innerHeight));
+    if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+    }
     ctx.imageSmoothingEnabled = false;
+    updateCamera();
 }
 window.addEventListener('resize', resizeCanvas);
-resizeCanvas();
+window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
 
 function isFullscreenActive() {
     return !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -24,9 +41,6 @@ async function toggleFullscreen() {
         if (!isFullscreenActive()) {
             const req = container.requestFullscreen || container.webkitRequestFullscreen;
             if (req) await req.call(container);
-            if (screen.orientation && screen.orientation.lock) {
-                try { await screen.orientation.lock('landscape'); } catch (_) {}
-            }
         } else {
             const exit = document.exitFullscreen || document.webkitExitFullscreen;
             if (exit) await exit.call(document);
@@ -35,11 +49,11 @@ async function toggleFullscreen() {
         window.scrollTo(0, 1);
     } finally {
         updateFullscreenButton();
-        resizeCanvas();
+        setTimeout(resizeCanvas, 100);
     }
 }
-document.addEventListener('fullscreenchange', () => { updateFullscreenButton(); resizeCanvas(); });
-document.addEventListener('webkitfullscreenchange', () => { updateFullscreenButton(); resizeCanvas(); });
+document.addEventListener('fullscreenchange', () => { updateFullscreenButton(); setTimeout(resizeCanvas, 100); });
+document.addEventListener('webkitfullscreenchange', () => { updateFullscreenButton(); setTimeout(resizeCanvas, 100); });
 
 // Preview chọn phái
 function renderPreviews() {
@@ -59,8 +73,6 @@ let lastTime = 0;
 let timeElapsed = 0;
 let shakeTime = 0, shakeMag = 0;
 let bossSpawned = false, bossDefeatedCount = 0;
-
-const cam = { x: 0, y: 0 };
 
 const player = {
     x: 800, y: 550,
@@ -82,9 +94,10 @@ const player = {
     cd1: 0, cd2: 0, cd3: 0
 };
 
+resizeCanvas();
+
 let enemies = [], projectiles = [], particles = [], slashArcs = [], rings = [], floatingTexts = [], drops = [];
 
-// Phím PC
 const keys = {};
 window.addEventListener('keydown', e => {
     keys[e.key.toLowerCase()] = true;
@@ -165,10 +178,9 @@ function startGame(sect) {
     document.getElementById('joystick-zone').style.display = 'block';
     document.getElementById('fullscreen-btn').style.display = 'block';
 
-    if (!isFullscreenActive() && window.innerWidth <= 900) toggleFullscreen();
-
     initWorldMap();
     for (let i = 0; i < 10; i++) spawnEnemy(false);
+    resizeCanvas();
 
     gameRunning = true;
     lastTime = performance.now();
@@ -333,17 +345,13 @@ function update(dt) {
     player.y = Math.max(35, Math.min(WORLD_H - 35, player.y));
     player.animPhase += dt * (moving ? 1.8 : 0.4);
 
-    // Camera bám nhân vật
-    cam.x = Math.max(0, Math.min(WORLD_W - canvas.width, player.x - canvas.width / 2));
-    cam.y = Math.max(0, Math.min(WORLD_H - canvas.height, player.y - canvas.height / 2));
+    updateCamera();
 
-    // Cánh hoa đào rơi
     petals.forEach(p => {
         p.x = (p.x + p.vx * dt) % WORLD_W;
         p.y = (p.y + p.vy * dt) % WORLD_H;
     });
 
-    // Đạn
     for (let i = projectiles.length - 1; i >= 0; i--) {
         const p = projectiles[i];
         p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
@@ -357,7 +365,6 @@ function update(dt) {
         if (hit || p.life <= 0) projectiles.splice(i, 1);
     }
 
-    // Quái
     for (let i = enemies.length - 1; i >= 0; i--) {
         const en = enemies[i];
         en.hitFlash = Math.max(0, en.hitFlash - dt);
@@ -388,7 +395,6 @@ function update(dt) {
         }
     }
 
-    // Nhặt bạc
     for (let i = drops.length - 1; i >= 0; i--) {
         const d = drops[i]; d.life -= dt;
         if (Math.hypot(player.x - d.x, player.y - d.y) < 42) {
@@ -398,13 +404,11 @@ function update(dt) {
         } else if (d.life <= 0) drops.splice(i, 1);
     }
 
-    // Particles / effects
     for (let i = particles.length - 1; i >= 0; i--) { const pt = particles[i]; pt.x += pt.vx*dt; pt.y += pt.vy*dt; pt.life -= dt; if (pt.life <= 0) particles.splice(i, 1); }
     for (let i = slashArcs.length - 1; i >= 0; i--) { slashArcs[i].life -= dt; if (slashArcs[i].life <= 0) slashArcs.splice(i, 1); }
     for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.r += (r.maxR - r.r)*9*dt; r.life -= dt; if (r.life <= 0) rings.splice(i, 1); }
     for (let i = floatingTexts.length - 1; i >= 0; i--) { floatingTexts[i].y -= 30*dt; floatingTexts[i].life -= dt; if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1); }
 
-    // HUD
     document.getElementById('ui-level').innerText = player.level;
     document.getElementById('hp-bar').style.width = `${Math.max(0, (player.hp/player.maxHp)*100)}%`;
     document.getElementById('hp-text').innerText = `${Math.max(0, Math.ceil(player.hp))} / ${player.maxHp}`;
@@ -423,18 +427,14 @@ function drawMinimap() {
     const w = miniCanvas.width, h = miniCanvas.height;
     miniCtx.fillStyle = '#243d1d';
     miniCtx.fillRect(0, 0, w, h);
-    // Suối
     miniCtx.fillStyle = '#287a82';
     miniCtx.fillRect((720/WORLD_W)*w, 0, (160/WORLD_W)*w, h);
-    // Cầu
     miniCtx.fillStyle = '#8b5a2b';
     miniCtx.fillRect((700/WORLD_W)*w, (492/WORLD_H)*h, (200/WORLD_W)*w, (116/WORLD_H)*h);
-    // Quái
     enemies.forEach(en => {
         miniCtx.fillStyle = en.isBoss ? '#ffd700' : '#ff3333';
         miniCtx.fillRect((en.x/WORLD_W)*w - 1.5, (en.y/WORLD_H)*h - 1.5, 3, 3);
     });
-    // Người chơi
     miniCtx.fillStyle = '#00ffff';
     miniCtx.fillRect((player.x/WORLD_W)*w - 2, (player.y/WORLD_H)*h - 2, 4, 4);
 }
@@ -447,7 +447,6 @@ function draw() {
 
     drawWorldGround(ctx, timeElapsed);
 
-    // Vòng chiêu thức
     rings.forEach(r => {
         ctx.save(); ctx.globalAlpha = Math.max(0, r.life/r.maxLife);
         ctx.strokeStyle = r.color; ctx.lineWidth = 4;
@@ -455,12 +454,10 @@ function draw() {
         ctx.restore();
     });
 
-    // Bạc rơi
     drops.forEach(d => {
         px(ctx, d.x-5, d.y-3, 10, 7, d.isGoldIngot ? '#ffd700' : '#e6c24d');
     });
 
-    // Y-sorting
     const list = [{ y: player.y, type: 'player' }];
     enemies.forEach(en => list.push({ y: en.y, type: 'enemy', en }));
     trees.forEach(t => list.push({ y: t.y, type: 'tree', t }));
@@ -504,11 +501,9 @@ function draw() {
         ctx.restore();
     });
 
-    // Hoa đào bay
     ctx.fillStyle = '#ffcce0';
     petals.forEach(p => ctx.fillRect(p.x, p.y, p.s, p.s));
 
-    // Floating text
     floatingTexts.forEach(ft => {
         ctx.save(); ctx.globalAlpha = Math.max(0, ft.life/ft.maxLife);
         ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center';

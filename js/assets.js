@@ -118,7 +118,6 @@ function drawMonsterPixel(c, x, y, facing, animPhase, isBoss, isHit) {
     c.restore();
 }
 
-// Vẽ cây Đào Hoa Nguyên pixel
 function drawSakuraTree(c, x, y, s) {
     x = Math.round(x); y = Math.round(y);
     c.fillStyle = 'rgba(0,0,0,0.28)';
