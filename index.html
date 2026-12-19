@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Võ Lâm Truyền Kỳ — Pixel GitHub Edition</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Nút mở toàn màn hình -->
+    <button id="fullscreen-btn" type="button" onclick="toggleFullscreen()" style="display: none;">⛶ Full</button>
+
+    <!-- HUD Trên trái: Thu gọn + Minimap -->
+    <div id="hud-top-left" style="display: none;">
+        <div class="name-row">
+            <span id="ui-name">Võ Đang</span>
+            <span class="badge">Cấp <span id="ui-level">1</span></span>
+        </div>
+        <div class="bar-container">
+            <div id="hp-bar" class="bar-fill" style="width: 100%;"></div>
+            <div class="bar-text" id="hp-text">200 / 200</div>
+        </div>
+        <div class="bar-container">
+            <div id="mp-bar" class="bar-fill" style="width: 100%;"></div>
+            <div class="bar-text" id="mp-text">160 / 160</div>
+        </div>
+        <div class="bar-container" style="height: 4px; margin-top: 2px; margin-bottom: 0;">
+            <div id="exp-bar" class="bar-fill" style="width: 0%;"></div>
+        </div>
+    </div>
+
+    <!-- HUD Trên phải: Thông tin + Minimap -->
+    <div id="hud-top-right" style="display: none;">
+        <div class="stats-col">
+            <div>Bạc: <span id="ui-gold" class="gold-txt">0</span></div>
+            <div class="map-txt">Đào Hoa Nguyên</div>
+            <div class="kill-txt">Q: <span id="ui-kills">0</span> • B: <span id="ui-boss-status">0</span></div>
+        </div>
+        <canvas id="minimap" width="64" height="64"></canvas>
+    </div>
+
+    <!-- Joystick ảo bên trái -->
+    <div id="joystick-zone" style="display: none;">
+        <div id="joystick-base">
+            <div id="joystick-knob"></div>
+        </div>
+    </div>
+
+    <!-- Cụm 3 nút kỹ năng tròn góc dưới phải -->
+    <div id="hud-bottom" style="display: none;">
+        <div class="skill-btn" ontouchstart="useSkill(1); event.preventDefault();" onclick="useSkill(1)">
+            <span class="skill-key">1</span>
+            <span class="skill-icon" id="s1-icon">⚔️</span>
+            <span id="s1-name">Chiêu 1</span>
+            <div class="cooldown-overlay" id="cd-1"></div>
+        </div>
+        <div class="skill-btn skill-main" ontouchstart="useSkill(2); event.preventDefault();" onclick="useSkill(2)">
+            <span class="skill-key">2</span>
+            <span class="skill-icon" id="s2-icon">💥</span>
+            <span id="s2-name">Tuyệt Kỹ</span>
+            <div class="cooldown-overlay" id="cd-2"></div>
+        </div>
+        <div class="skill-btn" ontouchstart="useSkill(3); event.preventDefault();" onclick="useSkill(3)">
+            <span class="skill-key">3</span>
+            <span class="skill-icon">✨</span>
+            <span>Hồi Máu</span>
+            <div class="cooldown-overlay" id="cd-3"></div>
+        </div>
+    </div>
+
+    <!-- Màn hình chọn phái -->
+    <div id="start-screen">
+        <h1>VÕ LÂM TRUYỀN KỲ</h1>
+        <p class="subtitle">PIXEL 2.5D • GitHub Ready (Hỗ trợ thay thế sprite/tileset)</p>
+        <div class="sect-container">
+            <div class="sect-card" onclick="startGame('thieulam')">
+                <canvas id="preview-thieulam" class="sect-preview" width="64" height="64"></canvas>
+                <h3 style="color: #ffcc00;">Thiếu Lâm</h3>
+                <p>Hệ Kim • Máu trâu<br>Côn pháp quét lan<br><b>2:</b> Đạt Ma Độ Giang</p>
+            </div>
+            <div class="sect-card" onclick="startGame('vodang')">
+                <canvas id="preview-vodang" class="sect-preview" width="64" height="64"></canvas>
+                <h3 style="color: #33ccff;">Võ Đang</h3>
+                <p>Hệ Thổ • Nội công cao<br>Kiếm khí tầm xa<br><b>2:</b> Bát Quái Kiếm Trận</p>
+            </div>
+            <div class="sect-card" onclick="startGame('ngami')">
+                <canvas id="preview-ngami" class="sect-preview" width="64" height="64"></canvas>
+                <h3 style="color: #ff80bf;">Nga Mi</h3>
+                <p>Hệ Thủy • Hồi phục tốt<br>Băng tâm liên kích<br><b>2:</b> Phong Sương Toái Ảnh</p>
+            </div>
+        </div>
+        <div class="controls-hint">
+            Dùng <b>Joystick</b> (trái) hoặc <b>WASD</b> để di chuyển • Bấm nút tròn (phải) hoặc <b>1, 2, 3</b> để tung chiêu<br>
+            Hạ đủ <b>10 quái</b> sẽ gọi ra <b>Boss Hoàng Kim: Hắc Trư Vương</b>!
+        </div>
+    </div>
+</div>
+
+<script src="js/assets.js"></script>
+<script src="js/map.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
