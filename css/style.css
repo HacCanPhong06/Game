@@ -3,8 +3,9 @@ html, body {
     margin: 0;
     padding: 0;
     width: 100%;
-    height: 100dvh;
-    min-height: 100vh;
+    height: 100%;
+    position: fixed;
+    inset: 0;
     background: #0d0905;
     color: #fff;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -13,17 +14,12 @@ html, body {
     touch-action: manipulation;
 }
 #game-container {
-    position: relative;
+    position: fixed;
+    inset: 0;
     width: 100%;
-    height: 100dvh;
-    min-height: 100vh;
+    height: 100%;
     background: #1a2d14;
     overflow: hidden;
-}
-#game-container:fullscreen,
-#game-container:-webkit-full-screen {
-    width: 100vw;
-    height: 100vh;
 }
 canvas {
     display: block;
@@ -37,7 +33,7 @@ canvas {
 }
 #fullscreen-btn {
     position: absolute;
-    top: 6px;
+    top: max(6px, env(safe-area-inset-top, 6px));
     left: 50%;
     transform: translateX(-50%);
     z-index: 12;
@@ -61,7 +57,7 @@ canvas {
     border: 1.5px solid #c99e28;
     border-radius: 5px;
     padding: 4px 7px;
-    width: 138px;
+    width: 136px;
     pointer-events: none;
     z-index: 8;
 }
@@ -132,34 +128,34 @@ canvas {
 .map-txt { font-size: 8.5px; color: #e0c097; }
 .kill-txt { font-size: 8.5px; color: #90ee90; }
 #minimap {
-    width: 54px;
-    height: 54px;
+    width: 52px;
+    height: 52px;
     border: 1px solid #ffd700;
     border-radius: 3px;
     background: #1b2f16;
 }
 
-/* Joystick ảo */
+/* Joystick ảo - đẩy cao tránh thanh điều hướng Android/iOS */
 #joystick-zone {
-    position: absolute;
-    bottom: max(14px, env(safe-area-inset-bottom, 14px));
-    left: max(14px, env(safe-area-inset-left, 14px));
+    position: fixed;
+    bottom: max(58px, calc(env(safe-area-inset-bottom, 0px) + 52px));
+    left: max(16px, calc(env(safe-area-inset-left, 0px) + 12px));
     width: 96px;
     height: 96px;
-    z-index: 9;
+    z-index: 10;
     touch-action: none;
 }
 #joystick-base {
-    width: 92px;
-    height: 92px;
+    width: 90px;
+    height: 90px;
     border-radius: 50%;
-    background: rgba(25, 16, 8, 0.45);
-    border: 2px solid rgba(255, 215, 0, 0.5);
+    background: rgba(25, 16, 8, 0.48);
+    border: 2px solid rgba(255, 215, 0, 0.55);
     position: relative;
 }
 #joystick-knob {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #ffe066, #9e7314);
     border: 2px solid #fff3b0;
@@ -170,27 +166,27 @@ canvas {
     pointer-events: none;
 }
 
-/* Cụm 3 nút kỹ năng tròn */
+/* Cụm 3 nút kỹ năng tròn - đẩy cao tránh thanh điều hướng & toast fullscreen */
 #hud-bottom {
-    position: absolute;
-    bottom: max(14px, env(safe-area-inset-bottom, 14px));
-    right: max(12px, env(safe-area-inset-right, 12px));
+    position: fixed;
+    bottom: max(58px, calc(env(safe-area-inset-bottom, 0px) + 52px));
+    right: max(14px, calc(env(safe-area-inset-right, 0px) + 10px));
     display: flex;
     align-items: flex-end;
     gap: 8px;
     pointer-events: none;
-    z-index: 9;
+    z-index: 10;
 }
 .skill-btn {
     pointer-events: auto;
-    width: 52px;
-    height: 52px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #4b341c 0%, #191008 85%);
     border: 2px solid #ffd700;
     box-shadow: 0 3px 10px rgba(0,0,0,0.75);
     color: #fff;
-    font-size: 8.5px;
+    font-size: 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -201,12 +197,12 @@ canvas {
     transition: transform 0.08s;
 }
 .skill-main {
-    width: 62px;
-    height: 62px;
+    width: 60px;
+    height: 60px;
     margin-bottom: 6px;
 }
 .skill-btn:active { transform: scale(0.9); }
-.skill-icon { font-size: 17px; line-height: 1; margin-bottom: 1px; }
+.skill-icon { font-size: 16px; line-height: 1; margin-bottom: 1px; }
 .skill-key {
     position: absolute;
     top: 3px;
@@ -225,9 +221,26 @@ canvas {
     pointer-events: none;
 }
 
+/* Tối ưu riêng cho màn hình ngang thấp (điện thoại xoay ngang) */
+@media (orientation: landscape) and (max-height: 500px) {
+    #joystick-zone {
+        bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+        left: max(18px, calc(env(safe-area-inset-left, 0px) + 12px));
+        transform: scale(0.92);
+        transform-origin: bottom left;
+    }
+    #hud-bottom {
+        bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+        right: max(16px, calc(env(safe-area-inset-right, 0px) + 12px));
+        gap: 6px;
+    }
+    .skill-btn { width: 46px; height: 46px; }
+    .skill-main { width: 54px; height: 54px; margin-bottom: 4px; }
+}
+
 /* Màn hình chọn phái */
 #start-screen {
-    position: absolute;
+    position: fixed;
     inset: 0;
     background: radial-gradient(circle at center, rgba(40,25,10,0.96) 0%, rgba(10,6,3,0.99) 100%);
     display: flex;
