@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Võ Lâm Truyền Kỳ — Pixel GitHub Edition</title>
+    <title>Võ Lâm Truyền Kỳ — Pixel GitHub Edition v2</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
     <!-- Nút mở toàn màn hình -->
     <button id="fullscreen-btn" type="button" onclick="toggleFullscreen()" style="display: none;">⛶ Full</button>
 
-    <!-- HUD Trên trái: Thu gọn + Minimap -->
+    <!-- HUD Trên trái -->
     <div id="hud-top-left" style="display: none;">
         <div class="name-row">
             <span id="ui-name">Võ Đang</span>
@@ -32,7 +32,7 @@
         </div>
     </div>
 
-    <!-- HUD Trên phải: Thông tin + Minimap -->
+    <!-- HUD Trên phải + Minimap -->
     <div id="hud-top-right" style="display: none;">
         <div class="stats-col">
             <div>Bạc: <span id="ui-gold" class="gold-txt">0</span></div>
@@ -74,7 +74,7 @@
     <!-- Màn hình chọn phái -->
     <div id="start-screen">
         <h1>VÕ LÂM TRUYỀN KỲ</h1>
-        <p class="subtitle">PIXEL 2.5D • GitHub Ready (Hỗ trợ thay thế sprite/tileset)</p>
+        <p class="subtitle">PIXEL 2.5D • GitHub Edition v2 (Fix màn hình dọc & ngang)</p>
         <div class="sect-container">
             <div class="sect-card" onclick="startGame('thieulam')">
                 <canvas id="preview-thieulam" class="sect-preview" width="64" height="64"></canvas>
